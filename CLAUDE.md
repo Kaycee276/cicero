@@ -7,7 +7,7 @@
 ## 🏆 Project Background
 
 - **What is Cicero?** The universal, RainbowKit-style wallet connection and checkout kit for zero-knowledge Zcash (`@cicero-zcash/react`).
-- **Hackathon Win**: Cicero took 1st place in the **Zcash Global Hackathon 2024**!
+- **Hackathon Win**: Cicero took 1st place in the **IWB BlockchainUNN Hackathon 2026**!
 - **Current Published Version**: `@cicero-zcash/react@0.2.10` on public npm.
 - **Brand Identity**: Typeset in Google Fonts **Science Gothic** (`wght 100..900`) on deep obsidian `#09090b` canvas with Supabase emerald `#3ecf8e` accents.
 
