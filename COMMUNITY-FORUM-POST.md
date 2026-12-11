@@ -10,7 +10,7 @@
 
 Hey Zcash Community! 👋
 
-Following our **1st Place win at the Zcash Global Hackathon 2024**, we have been hard at work turning **Cicero** from a hackathon prototype into a hardened, production-grade developer toolkit for the entire Zcash ecosystem.
+Following our **1st Place win at the IWB BlockchainUNN Hackathon 2026**, we have been hard at work turning **Cicero** from a hackathon prototype into a hardened, production-grade developer toolkit for the entire Zcash ecosystem.
 
 Today, we're thrilled to share our latest milestone release — including our **monorepo core decoupling**, **100% test matrix**, **NPM publications**, and a community proposal: **RFC 0001: Standardizing the In-Browser Zcash Web3 Provider (`window.zcash`)**.
 

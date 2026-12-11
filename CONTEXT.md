@@ -16,7 +16,7 @@ In modern Web3, **Cicero** carries this legacy forward into the cryptographic ag
 
 ### 1. Hackathon Win & Initial Momentum
 
-- Kaycee built and submitted Cicero to the **Zcash Global Hackathon 2024** and **won 1st place**.
+- Kaycee built and submitted Cicero to the **IWB BlockchainUNN Hackathon 2026** and **won 1st place**.
 - Initial public release `@cicero-zcash/react@0.2.1` was deployed to npm.
 - Packaged with 7 supported wallet connection mechanisms (Noir, Zelcore, Zucchini, Zashi, Ywallet, Viewing Keys, Dev Sessions).
 
