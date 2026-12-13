@@ -53,7 +53,13 @@ pnpm dev                     # Verifies consumer build
 
 ---
 
-## 📅 10-Day Milestones Roadmap
+## 🗺️ Current Roadmap
+
+The active roadmap is [ROADMAP.md](./ROADMAP.md). Phase 0 (privacy-safe persistence, splitting `CiceroContext` into a core store, dependency hygiene) comes before any new feature work. Phase 1 (verifiable payment confirmation) is the top product priority.
+
+---
+
+## 📅 10-Day Milestones (completed sprint)
 
 1. **Days 1–3**: Live Production Portal & Playground (Deploy to Vercel/Cloudflare, 100% mobile responsiveness, dark mode token parity).
 2. **Days 4–6**: Core Decoupling (`@cicero-zcash/core`) (Extract vanilla TypeScript wallet adapters and ZIP-321 builders for Vue, Svelte, React Native).

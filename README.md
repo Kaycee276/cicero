@@ -195,6 +195,12 @@ cicero/
 
 ---
 
+## 🗺️ Roadmap
+
+Where Cicero is headed next (payment confirmation, the `window.zcash` standard, more frameworks, merchant tooling) is in [ROADMAP.md](./ROADMAP.md). The completed 10-day hardening sprint is in [MILESTONES.md](./MILESTONES.md).
+
+---
+
 ## 📄 License
 
 MIT © [Kaycee276](https://github.com/Kaycee276)
