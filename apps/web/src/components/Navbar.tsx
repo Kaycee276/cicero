@@ -7,6 +7,12 @@ import { Github, Menu, X, Sun, Moon } from 'lucide-react';
 import { CiceroConnectButton } from '@cicero-zcash/react';
 import { useStudioSettings } from '@/context/StudioSettingsContext';
 
+const sectionLinks = [
+  { id: 'how', label: 'How it works' },
+  { id: 'wallets', label: 'Wallets' },
+  { id: 'paywall-demo', label: 'Live demo' },
+];
+
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [starCount, setStarCount] = useState<number | null>(null);
@@ -26,7 +32,7 @@ export const Navbar: React.FC = () => {
     toggleTheme,
   } = useStudioSettings();
 
-  const studioHref = isDocs ? '/#playground' : '#playground';
+  const sectionHref = (id: string) => (isDocs ? `/#${id}` : `#${id}`);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -63,12 +69,15 @@ export const Navbar: React.FC = () => {
 
         {/* Desktop Nav Links */}
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-400">
-          <a
-            href={studioHref}
-            className="rounded-sm hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e]"
-          >
-            Studio
-          </a>
+          {sectionLinks.map((l) => (
+            <a
+              key={l.id}
+              href={sectionHref(l.id)}
+              className="rounded-sm hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e]"
+            >
+              {l.label}
+            </a>
+          ))}
           <Link
             href="/docs"
             className={`rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3ecf8e] ${
@@ -167,13 +176,16 @@ export const Navbar: React.FC = () => {
           className="sm:hidden border-b border-zinc-800 bg-zinc-950/95 backdrop-blur-xl px-4 py-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-150"
         >
           <nav className="flex flex-col space-y-3 text-sm font-medium">
-            <a
-              href={studioHref}
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-lg hover:bg-zinc-900 text-zinc-300"
-            >
-              Studio
-            </a>
+            {sectionLinks.map((l) => (
+              <a
+                key={l.id}
+                href={sectionHref(l.id)}
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 rounded-lg hover:bg-zinc-900 text-zinc-300"
+              >
+                {l.label}
+              </a>
+            ))}
             <Link
               href="/docs"
               onClick={() => setMobileMenuOpen(false)}

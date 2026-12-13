@@ -30,7 +30,9 @@ describe('LivePaywallDemo', () => {
       </ClientProviders>
     );
 
-    expect(screen.getByText('Build a ZIP-321 payment request')).toBeTruthy();
-    expect(screen.getByText('Interactive payment demo')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: /A paywall, unlocked by a ZIP-321 request/i })
+    ).toBeTruthy();
+    expect(screen.getByText(/III · Live demo/)).toBeTruthy();
   });
 });

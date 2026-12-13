@@ -1,13 +1,12 @@
 import React from 'react';
 import { Navbar } from '@/components/Navbar';
 import { HeroSection } from '@/components/HeroSection';
-import { WalletsMatrixSection } from '@/components/WalletsMatrixSection';
+import { ProofStrip } from '@/components/landing/ProofStrip';
+import { IntegrateSection } from '@/components/landing/IntegrateSection';
+import { WalletsSection } from '@/components/landing/WalletsSection';
 import { LivePaywallDemo } from '@/components/LivePaywallDemo';
-import { PlaygroundStudio } from '@/components/PlaygroundStudio';
 import { FeaturesSection } from '@/components/FeaturesSection';
-import { UseCasesSection } from '@/components/UseCasesSection';
-import { DocsSection } from '@/components/DocsSection';
-import { AiSkillSection } from '@/components/AiSkillSection';
+import { AiAssistantCta, FinalCta } from '@/components/landing/ClosingSections';
 import { Footer } from '@/components/Footer';
 
 export default function Home() {
@@ -19,17 +18,13 @@ export default function Home() {
       <Navbar />
       <main id="main-content" className="flex-1">
         <HeroSection />
-        <PlaygroundStudio />
-        <WalletsMatrixSection />
+        <ProofStrip />
+        <IntegrateSection />
+        <WalletsSection />
         <LivePaywallDemo />
         <FeaturesSection />
-        <UseCasesSection />
-        <DocsSection />
-        <section id="ai-agent" className="py-20 bg-[#09090b] border-t border-[#1a1a1e] relative">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <AiSkillSection />
-          </div>
-        </section>
+        <AiAssistantCta />
+        <FinalCta />
       </main>
       <Footer />
     </div>

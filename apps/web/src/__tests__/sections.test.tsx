@@ -1,78 +1,83 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { HeroSection } from '../components/HeroSection';
-import { WalletsMatrixSection } from '../components/WalletsMatrixSection';
 import { FeaturesSection } from '../components/FeaturesSection';
-import { UseCasesSection } from '../components/UseCasesSection';
-import { DocsSection } from '../components/DocsSection';
 import { AiSkillSection } from '../components/AiSkillSection';
 import { Footer } from '../components/Footer';
+import { ProofStrip } from '../components/landing/ProofStrip';
+import { IntegrateSection } from '../components/landing/IntegrateSection';
+import { WalletsSection } from '../components/landing/WalletsSection';
+import { AiAssistantCta, FinalCta } from '../components/landing/ClosingSections';
+import { landingWallets } from '../components/landing/walletCatalog';
 import { ClientProviders } from '../components/ClientProviders';
 
+const renderWithProviders = (ui: React.ReactElement) =>
+  render(<ClientProviders>{ui}</ClientProviders>);
+
 describe('Landing Page Sections', () => {
-  it('renders HeroSection with headline and actions', () => {
-    render(
-      <ClientProviders>
-        <HeroSection />
-      </ClientProviders>
-    );
-    expect(screen.getByText(/Zcash wallet connections/i)).toBeTruthy();
+  it('renders HeroSection with headline, install command and wallet preview', () => {
+    renderWithProviders(<HeroSection />);
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Accept shielded Zcash with one component/i })
+    ).toBeTruthy();
+    expect(screen.getByText(/pnpm add @cicero-zcash\/react/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Copy install command/i })).toBeTruthy();
+    for (const w of landingWallets) {
+      expect(screen.getByRole('button', { name: new RegExp(w.name) })).toBeTruthy();
+    }
   });
 
-  it('renders WalletsMatrixSection with supported wallets', () => {
-    render(
-      <ClientProviders>
-        <WalletsMatrixSection />
-      </ClientProviders>
-    );
-    expect(screen.getByText('Zucchini Wallet')).toBeTruthy();
-    expect(screen.getByText('Noir Wallet')).toBeTruthy();
-    expect(screen.getByText('Zelcore Wallet')).toBeTruthy();
-    expect(screen.getByText('Zashi (Electric Coin Co.)')).toBeTruthy();
+  it('opens the real connect modal from a hero wallet row', () => {
+    renderWithProviders(<HeroSection />);
+    fireEvent.click(screen.getByRole('button', { name: /Zucchini/ }));
+    expect(screen.getAllByRole('dialog').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('renders FeaturesSection with core privacy pillars', () => {
-    render(
-      <ClientProviders>
-        <FeaturesSection />
-      </ClientProviders>
-    );
-    expect(screen.getByText('RainbowKit-Style Connect Experience')).toBeTruthy();
+  it('renders ProofStrip facts', () => {
+    render(<ProofStrip />);
+    expect(screen.getByText('ZIP-321')).toBeTruthy();
+    expect(screen.getByText('v0.2.10')).toBeTruthy();
   });
 
-  it('renders UseCasesSection with payment scenarios', () => {
-    render(
-      <ClientProviders>
-        <UseCasesSection />
-      </ClientProviders>
-    );
-    expect(screen.getByText('Privacy-First dApp Onboarding')).toBeTruthy();
+  it('renders IntegrateSection with steps and code sample', () => {
+    render(<IntegrateSection />);
+    expect(screen.getByRole('heading', { name: /From install to connected/i })).toBeTruthy();
+    expect(screen.getByText('Request.')).toBeTruthy();
+    expect(screen.getByText('app/layout.tsx')).toBeTruthy();
   });
 
-  it('renders DocsSection with installation steps', () => {
+  it('renders WalletsSection with all seven connection paths', () => {
+    render(<WalletsSection />);
+    for (const w of landingWallets) {
+      expect(screen.getByRole('heading', { name: w.name })).toBeTruthy();
+    }
+    expect(screen.getByRole('link', { name: /Read the proposal/i })).toBeTruthy();
+  });
+
+  it('renders FeaturesSection with privacy features', () => {
+    render(<FeaturesSection />);
+    expect(screen.getByText('Shielded first')).toBeTruthy();
+    expect(screen.getByText('Headless core')).toBeTruthy();
+  });
+
+  it('renders closing calls to action', () => {
     render(
-      <ClientProviders>
-        <DocsSection />
-      </ClientProviders>
+      <>
+        <AiAssistantCta />
+        <FinalCta />
+      </>
     );
-    expect(screen.getByText('RainbowKit-style Connect Wallet')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Get the skill/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Privacy is a feature/i })).toBeTruthy();
   });
 
   it('renders AiSkillSection with agent instructions', () => {
-    render(
-      <ClientProviders>
-        <AiSkillSection />
-      </ClientProviders>
-    );
+    renderWithProviders(<AiSkillSection />);
     expect(screen.getByText('Full dApp Specialist')).toBeTruthy();
   });
 
   it('renders Footer with Marcus Tullius Cicero attribution', () => {
-    render(
-      <ClientProviders>
-        <Footer />
-      </ClientProviders>
-    );
+    renderWithProviders(<Footer />);
     expect(screen.getByText(/Marcus Tullius Cicero/i)).toBeTruthy();
   });
 });

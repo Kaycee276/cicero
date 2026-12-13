@@ -21,7 +21,8 @@ describe('Navbar', () => {
     );
 
     expect(screen.getByText('CICERO')).toBeTruthy();
-    expect(screen.getByText('Studio')).toBeTruthy();
+    expect(screen.getByText('Wallets')).toBeTruthy();
+    expect(screen.getByText('Live demo')).toBeTruthy();
     expect(screen.getByText('Docs')).toBeTruthy();
   });
 
