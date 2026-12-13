@@ -166,12 +166,12 @@ export const Footer: React.FC = () => {
               </a>
             </li>
             <li>
-              <a href="#playground" className="hover:text-emerald-400 transition-colors">
-                Interactive Design Studio
+              <a href="/#wallets" className="hover:text-emerald-400 transition-colors">
+                Supported Wallets
               </a>
             </li>
             <li>
-              <a href="#paywall-demo" className="hover:text-emerald-400 transition-colors">
+              <a href="/#paywall-demo" className="hover:text-emerald-400 transition-colors">
                 zk-Shielded Paywall Demo
               </a>
             </li>

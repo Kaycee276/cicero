@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   Terminal,
 } from 'lucide-react';
+import { SectionHeading } from './landing/SectionHeading';
 import {
   useAccount,
   useBalance,
@@ -152,25 +153,18 @@ export const LivePaywallDemo: React.FC = () => {
   return (
     <section
       id="paywall-demo"
-      className="py-20 bg-[#09090b] relative overflow-hidden border-t border-[#1a1a1e]"
+      aria-labelledby="paywall-title"
+      className="py-24 lg:py-32 bg-[#0c0c0f] relative overflow-hidden border-b border-zinc-800"
     >
-      {/* Glow Backdrop */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 text-emerald-400 text-xs font-mono font-medium tracking-wide">
-            <Zap className="w-3.5 h-3.5" />
-            <span>Interactive payment demo</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-            Build a ZIP-321 payment request
-          </h2>
-          <p className="text-sm sm:text-base text-zinc-400 max-w-2xl mx-auto leading-relaxed">
-            Configure a recipient, amount, and memo. Cicero builds the payment URI and QR code for
-            compatible wallets. This page demonstrates the request flow; it does not submit a
-            transaction or generate a proof.
-          </p>
-        </div>
+        <SectionHeading
+          id="paywall-title"
+          numeral="III"
+          eyebrow="Live demo"
+          title="A paywall, unlocked by a ZIP-321 request."
+          lead="Configure a recipient, amount and memo. Cicero builds the payment URI and QR code for compatible wallets. This page demonstrates the request flow; it does not submit a transaction or generate a proof."
+          className="max-w-3xl"
+        />
 
         <p
           className="mt-8 border-l-2 border-[#3ecf8e] bg-[#101013] px-4 py-3 text-sm leading-6 text-zinc-300"

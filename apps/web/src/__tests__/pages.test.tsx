@@ -17,9 +17,14 @@ describe('Web App Pages', () => {
     );
 
     expect(screen.getByText('CICERO')).toBeTruthy();
-    expect(screen.getByText(/Zcash wallet connections/i)).toBeTruthy();
-    expect(screen.getByText('Wallet Connection Studio')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Accept shielded Zcash with one component/i })
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: /Every way a Zcash user can connect/i })
+    ).toBeTruthy();
     expect(screen.getByText('Dev Coffee')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Privacy is a feature/i })).toBeTruthy();
   });
 
   it('renders DocsPage with documentation guides and package install tabs', () => {
