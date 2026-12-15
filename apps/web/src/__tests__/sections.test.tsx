@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { HeroSection } from '../components/HeroSection';
 import { FeaturesSection } from '../components/FeaturesSection';
 import { AiSkillSection } from '../components/AiSkillSection';
@@ -15,22 +15,18 @@ const renderWithProviders = (ui: React.ReactElement) =>
   render(<ClientProviders>{ui}</ClientProviders>);
 
 describe('Landing Page Sections', () => {
-  it('renders HeroSection with headline, install command and wallet preview', () => {
+  it('renders HeroSection with headline, install command and bridge artwork', () => {
     renderWithProviders(<HeroSection />);
     expect(
       screen.getByRole('heading', { level: 1, name: /Accept shielded Zcash with one component/i })
     ).toBeTruthy();
     expect(screen.getByText(/pnpm add @cicero-zcash\/react/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Copy install command/i })).toBeTruthy();
-    for (const w of landingWallets) {
-      expect(screen.getByRole('button', { name: new RegExp(w.name) })).toBeTruthy();
-    }
-  });
-
-  it('opens the real connect modal from a hero wallet row', () => {
-    renderWithProviders(<HeroSection />);
-    fireEvent.click(screen.getByRole('button', { name: /Zucchini/ }));
-    expect(screen.getAllByRole('dialog').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByRole('img', { name: /Zcash ZEC token/i }).length).toBeGreaterThanOrEqual(
+      1
+    );
+    expect(screen.getByText('Shielded ZEC')).toBeTruthy();
+    expect(screen.getByText('Your dApp')).toBeTruthy();
   });
 
   it('renders ProofStrip facts', () => {
