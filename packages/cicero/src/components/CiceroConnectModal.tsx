@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, ExternalLink, AlertCircle, ArrowRight, Check, Clipboard } from 'lucide-react';
+import { X, ExternalLink, AlertCircle, Check, Clipboard } from 'lucide-react';
 import { useCicero } from '../context/CiceroContext';
 import { CiceroQRCode } from './CiceroQRCode';
 import { ZucchiniWalletAdapter } from '../wallet/zucchini';
@@ -131,6 +131,7 @@ export const CiceroConnectModal: React.FC<CiceroConnectModalProps> = ({
   if (!isOpen || !mounted) return null;
 
   const selectedWallet = wallets.find((w) => w.id === selectedWalletId) || wallets[0];
+  const shortWalletName = selectedWallet?.name.replace(/\s+wallet$/i, '') ?? '';
   const isAvailable = selectedWallet?.isAvailable();
 
   const handleWalletSelect = (walletId: string) => {
@@ -617,16 +618,13 @@ export const CiceroConnectModal: React.FC<CiceroConnectModalProps> = ({
                     <span>Connecting...</span>
                   </>
                 ) : (
-                  <>
-                    <span>
-                      {selectedWallet.id === 'viewing-key'
-                        ? 'Connect Read-Only'
-                        : selectedWallet.id === 'burner'
-                          ? 'Launch Dev Session'
-                          : `Connect ${selectedWallet.name}`}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </>
+                  <span>
+                    {selectedWallet.id === 'viewing-key'
+                      ? 'Connect Read-Only'
+                      : selectedWallet.id === 'burner'
+                        ? 'Launch Dev Session'
+                        : `Connect ${shortWalletName}`}
+                  </span>
                 )}
               </button>
             </div>
