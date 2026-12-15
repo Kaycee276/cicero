@@ -1,16 +1,27 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, ExternalLink, Shield, AlertCircle, ArrowRight } from 'lucide-react';
+import { X, ExternalLink, AlertCircle, ArrowRight, Check, Clipboard } from 'lucide-react';
 import { useCicero } from '../context/CiceroContext';
 import { CiceroQRCode } from './CiceroQRCode';
 import { ZucchiniWalletAdapter } from '../wallet/zucchini';
 import { getContrastTextColor, normalizeHexColor } from '../utils/color';
 import { useDocumentTheme } from '../hooks/useDocumentTheme';
+import type { WalletCategory } from '../wallets/types';
 
 export interface CiceroConnectModalProps {
   isOpen?: boolean;
   onClose?: () => void;
 }
+
+const WALLET_GROUPS: Array<{
+  key: string;
+  label: string;
+  categories: WalletCategory[];
+}> = [
+  { key: 'extension', label: 'Browser', categories: ['extension', 'desktop'] },
+  { key: 'mobile', label: 'Mobile · QR', categories: ['mobile'] },
+  { key: 'other', label: 'Tools & Dev', categories: ['read-only', 'developer'] },
+];
 
 export const CiceroConnectModal: React.FC<CiceroConnectModalProps> = ({
   isOpen: propIsOpen,
@@ -29,21 +40,23 @@ export const CiceroConnectModal: React.FC<CiceroConnectModalProps> = ({
   const isOpen = propIsOpen !== undefined ? propIsOpen : isConnectModalOpen;
   const handleClose = propOnClose || closeConnectModal;
   const theme = useDocumentTheme();
+  const isLight = theme === 'light';
   const accentColor = normalizeHexColor(
     modalAppearance.accentColor,
     modalAppearance.variant === 'gold' ? '#f59e0b' : '#3ecf8e'
   );
+  const effectiveAccent = isLight && accentColor === '#3ecf8e' ? '#087451' : accentColor;
   const modalWidth = {
-    sm: 'max-w-xl',
-    md: 'max-w-2xl',
-    lg: 'max-w-3xl',
+    sm: 'max-w-2xl',
+    md: 'max-w-[780px]',
+    lg: 'max-w-[860px]',
   }[modalAppearance.size];
   const modalRadius = {
     none: 'rounded-none',
-    sm: 'rounded',
-    md: 'rounded-lg',
-    lg: 'rounded-xl',
-    full: 'rounded-2xl',
+    sm: 'rounded-lg',
+    md: 'rounded-2xl',
+    lg: 'rounded-2xl',
+    full: 'rounded-3xl',
   }[modalAppearance.radius];
 
   const [selectedWalletId, setSelectedWalletId] = useState<string>('zucchini');
@@ -149,16 +162,31 @@ export const CiceroConnectModal: React.FC<CiceroConnectModalProps> = ({
     }
   };
 
+  const categoryLabel = (category: WalletCategory) => {
+    switch (category) {
+      case 'extension':
+        return 'Browser Extension';
+      case 'desktop':
+        return 'Desktop';
+      case 'mobile':
+        return 'Mobile QR';
+      case 'read-only':
+        return 'Read-Only';
+      default:
+        return 'Dev Session';
+    }
+  };
+
   return createPortal(
     <div
-      className={`cicero-theme-${theme} ${theme} fixed inset-0 z-[99999] flex items-start justify-center overflow-y-auto overscroll-contain p-4 font-sans sm:items-center sm:p-6`}
-      style={{ '--cicero-accent': accentColor } as React.CSSProperties}
+      className={`cicero-theme-${theme} ${theme} fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto overscroll-contain p-4 font-sans sm:p-6`}
+      style={{ '--cicero-accent': effectiveAccent } as React.CSSProperties}
     >
       {/* Backdrop */}
       <button
         type="button"
         aria-label="Close wallet connection dialog"
-        className="fixed inset-0 bg-[#171717]/60 backdrop-blur-sm transition-opacity z-[99999]"
+        className="fixed inset-0 z-[99999] bg-[#1a1814]/45 backdrop-blur-md transition-opacity dark:bg-black/75"
         onClick={handleClose}
       />
 
@@ -170,170 +198,183 @@ export const CiceroConnectModal: React.FC<CiceroConnectModalProps> = ({
         aria-describedby="cicero-connect-description"
         ref={dialogRef}
         tabIndex={-1}
-        className={`relative z-[100000] w-full max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3rem)] ${modalWidth} ${modalRadius} overflow-x-hidden overflow-y-auto border border-zinc-800 bg-[#111114] p-1 text-zinc-100 shadow-2xl animate-in fade-in zoom-in-95 duration-150 sm:p-2`}
+        className={`relative z-[100000] w-full max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3rem)] ${modalWidth} ${modalRadius} overflow-hidden border border-[#d4cec0] bg-[#fffdf8] text-[#27251f] shadow-[0_32px_90px_rgba(24,20,12,0.18)] animate-in fade-in zoom-in-95 duration-200 dark:border-zinc-800 dark:bg-[#111114] dark:text-[#f4f4f5] dark:shadow-[0_36px_110px_rgba(0,0,0,0.8)]`}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-800 bg-[#0d0d10] px-6 py-5 sm:px-8">
-          <div className="flex items-center gap-2.5">
-            {modalAppearance.showIcon && (
-              <div
-                className="flex h-9 w-9 items-center justify-center rounded-md border border-zinc-700 bg-zinc-900"
-                style={{ color: accentColor }}
+        {/* Clean Architectural Header */}
+        <div className="flex items-center justify-between gap-4 border-b border-[#e5dfd2] bg-[#f8f5ee] px-6 py-5 sm:px-8 dark:border-zinc-800/80 dark:bg-[#0d0d10]">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2
+                id="cicero-connect-title"
+                style={{ fontFamily: 'var(--font-inscription, Georgia, serif)' }}
+                className="text-lg font-semibold tracking-tight text-[#27251f] sm:text-xl dark:text-white"
               >
-                <Shield aria-hidden="true" className="h-4 w-4 fill-current" />
-              </div>
-            )}
-            <div>
-              <div className="flex items-center gap-2">
-                <span id="cicero-connect-title" className="text-sm font-semibold text-white">
-                  Connect Zcash Wallet
-                </span>
-                <span className="rounded border border-zinc-700 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-zinc-300">
-                  {network}
-                </span>
-              </div>
-              <p id="cicero-connect-description" className="mt-1 text-xs text-zinc-400">
-                Connect to <strong className="font-medium text-zinc-200">{appName}</strong> with
-                your preferred wallet.
-              </p>
+                Connect Zcash Wallet
+              </h2>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4cec0] bg-[#fffdf8] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#635f55] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{
+                    backgroundColor: network === 'mainnet' ? effectiveAccent : '#f59e0b',
+                  }}
+                />
+                {network}
+              </span>
             </div>
+            <p
+              id="cicero-connect-description"
+              className="mt-1 text-xs text-[#635f55] sm:text-[13px] dark:text-zinc-400"
+            >
+              Connect to{' '}
+              <span className="font-medium text-[#27251f] dark:text-zinc-200">{appName}</span> with
+              your shielded or transparent wallet.
+            </p>
           </div>
+
           <button
             onClick={handleClose}
             type="button"
-            className="rounded-md p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cicero-accent)]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d4cec0] bg-[#fffdf8] text-[#635f55] transition-colors hover:border-[#b9b19f] hover:text-[#27251f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cicero-accent)] dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-white"
             aria-label="Close modal"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* 2-Column RainbowKit Layout */}
-        <div className="grid min-h-[380px] grid-cols-1 md:grid-cols-12">
-          {/* Left Column: Wallet Selector List (5 cols) */}
-          <div className="space-y-1 border-r border-zinc-800 bg-[#0c0c0e] p-4 sm:p-5 md:col-span-5">
-            <div className="px-3 py-2 flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-[#707070] dark:text-[#a1a1aa]">
-              <span>Wallets</span>
-              {wallets.some((w) => w.isAvailable()) ? (
-                <span className="text-[10px] text-[#24b47e] font-semibold flex items-center gap-1 normal-case">
-                  <span>Extension found</span>
-                </span>
-              ) : (
-                <span className="text-[10px] text-[#9a9a9a] dark:text-[#71717a] font-normal normal-case">
-                  Browser scan ready
-                </span>
-              )}
-            </div>
+        {/* Spacious 2-Column Split */}
+        <div className="grid max-h-[calc(100dvh-9rem)] grid-cols-1 overflow-y-auto md:grid-cols-12">
+          {/* Left Rail: Grouped Wallet Selector */}
+          <div className="border-b border-[#e5dfd2] bg-[#f5f2e9]/75 p-5 sm:p-6 md:col-span-5 md:border-b-0 md:border-r dark:border-zinc-800/80 dark:bg-[#0b0b0e]">
+            <div className="space-y-5">
+              {WALLET_GROUPS.map((group) => {
+                const groupWallets = wallets.filter((w) => group.categories.includes(w.category));
+                if (groupWallets.length === 0) return null;
 
-            {wallets.map((w) => {
-              const active = w.id === selectedWalletId;
-              const available = w.isAvailable();
+                return (
+                  <div key={group.key}>
+                    <p className="mb-2 px-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#7a756a] dark:text-zinc-500">
+                      {group.label}
+                    </p>
+                    <div className="space-y-1">
+                      {groupWallets.map((w) => {
+                        const active = w.id === selectedWalletId;
+                        const available = w.isAvailable();
 
-              return (
-                <button
-                  key={w.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => handleWalletSelect(w.id)}
-                  style={active ? { borderColor: accentColor } : undefined}
-                  className={`w-full flex items-center justify-between rounded-md border p-3 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cicero-accent)] ${
-                    active
-                      ? 'bg-[#18181b] text-white font-medium'
-                      : 'border-transparent text-zinc-400 hover:bg-zinc-900 hover:text-white'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-9 w-9 items-center justify-center rounded-md bg-[#3ecf8e]/10 font-mono text-xs font-semibold text-[#3ecf8e]"
-                    >
-                      {w.icon}
-                    </span>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-medium text-zinc-100">{w.name}</span>
-                        {w.category === 'extension' && available && (
-                          <span className="text-[9px] uppercase font-mono px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-bold">
-                            Detected
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[11px] text-[#9a9a9a] dark:text-[#71717a] line-clamp-1">
-                        {w.category === 'extension'
-                          ? 'Browser Extension'
-                          : w.category === 'mobile'
-                            ? 'Mobile / QR'
-                            : w.category === 'read-only'
-                              ? 'Auditor View'
-                              : 'Dev Session'}
-                      </span>
+                        return (
+                          <button
+                            key={w.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => handleWalletSelect(w.id)}
+                            style={
+                              active
+                                ? {
+                                    borderColor: effectiveAccent,
+                                  }
+                                : undefined
+                            }
+                            className={`group flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cicero-accent)] ${
+                              active
+                                ? 'bg-[#fffdf8] text-[#27251f] shadow-[0_4px_16px_rgba(24,20,12,0.06)] dark:bg-[#18181b] dark:text-white dark:shadow-[0_6px_20px_rgba(0,0,0,0.45)]'
+                                : 'border-transparent text-[#4b473f] hover:bg-[#eeeae0]/80 hover:text-[#27251f] dark:text-zinc-400 dark:hover:bg-zinc-900/70 dark:hover:text-zinc-100'
+                            }`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-semibold transition-colors ${
+                                active
+                                  ? 'border-[#087451]/25 bg-[#087451]/10 text-[#087451] dark:border-[#3ecf8e]/30 dark:bg-[#3ecf8e]/12 dark:text-[#3ecf8e]'
+                                  : 'border-[#ded8ca] bg-[#fffdf8] text-[#635f55] dark:border-zinc-800 dark:bg-[#141418] dark:text-zinc-300'
+                              }`}
+                            >
+                              {w.icon}
+                            </span>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="truncate text-[13.5px] font-medium">{w.name}</span>
+                                {w.category === 'extension' && available && (
+                                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#e2f1e8] px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-[#087451] dark:bg-emerald-950/80 dark:text-[#3ecf8e]">
+                                    <span className="h-1 w-1 rounded-full bg-current" />
+                                    Detected
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
-                </button>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
-          {/* Right Column: Wallet Connection Screen (7 cols) */}
-          <div className="flex flex-col justify-between bg-[#111114] p-6 sm:p-8 md:col-span-7">
-            <div className="space-y-4">
-              {/* Wallet Header */}
-              <div className="flex items-start justify-between border-b border-zinc-800 pb-4">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#3ecf8e]/10 font-mono text-sm font-semibold text-[#3ecf8e]"
-                  >
-                    {selectedWallet.icon}
-                  </span>
-                  <div>
-                    <h4 className="text-base font-semibold text-white">{selectedWallet.name}</h4>
-                    <p className="mt-1 text-xs text-zinc-400">{selectedWallet.description}</p>
+          {/* Right Stage: Focused Wallet Connection Pane */}
+          <div className="flex min-h-[400px] flex-col justify-between bg-[#fffdf8] p-6 sm:p-8 md:col-span-7 dark:bg-[#111114]">
+            <div className="space-y-6">
+              {/* Wallet Title & Short Description */}
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h3
+                      style={{ fontFamily: 'var(--font-inscription, Georgia, serif)' }}
+                      className="text-xl font-semibold text-[#27251f] dark:text-white"
+                    >
+                      {selectedWallet.name}
+                    </h3>
+                    <span className="rounded-md border border-[#e5dfd2] bg-[#f5f2e9] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#635f55] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+                      {categoryLabel(selectedWallet.category)}
+                    </span>
                   </div>
+                  <p className="mt-2 text-sm leading-relaxed text-[#635f55] dark:text-zinc-400">
+                    {selectedWallet.description}
+                  </p>
                 </div>
               </div>
 
-              {/* Error message */}
+              {/* Error Banner */}
               {error && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-md border border-rose-900 bg-rose-950/40 p-3 text-xs text-rose-200"
+                  className="flex items-start gap-2.5 rounded-xl border border-[#e3bebb] bg-[#f7e5e3] p-3.5 text-xs text-[#8e302b] dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200"
                 >
-                  <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0 mt-0.5" />
-                  <span>{error}</span>
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#8e302b] dark:text-rose-400" />
+                  <span className="leading-relaxed">{error}</span>
                 </div>
               )}
 
-              {/* Specific Content by Wallet Type */}
-
-              {/* 1. Zucchini Wallet (Browser Extension) */}
+              {/* 1. Zucchini Wallet */}
               {selectedWallet.id === 'zucchini' && (
-                <div className="space-y-4 py-2">
+                <div className="space-y-4">
                   {isAvailable ? (
-                    <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-950 dark:text-emerald-200 space-y-2">
-                      <div className="flex items-center gap-2 font-semibold">
-                        <span>Extension Detected & Ready</span>
+                    <div className="rounded-xl border border-[#a9cbb6] bg-[#e9f4ed] p-5 dark:border-emerald-800/60 dark:bg-emerald-950/30">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-[#087451] dark:text-emerald-300">
+                        <span className="h-2 w-2 rounded-full bg-current" />
+                        <span>Extension Detected &amp; Ready</span>
                       </div>
-                      <p className="text-emerald-800 dark:text-emerald-300 leading-relaxed">
-                        Clicking connect will prompt your Zucchini Wallet side-panel to authorize
-                        access.
+                      <p className="mt-2 text-xs leading-relaxed text-[#2d5a42] dark:text-emerald-200/80">
+                        Click connect below to authorize access directly from your Zucchini Wallet
+                        side panel.
                       </p>
                     </div>
                   ) : (
-                    <div className="p-4 rounded-lg bg-[#fafafa] dark:bg-[#1f1f1f] border border-[#ededed] dark:border-[#2b2b2b] text-xs text-[#707070] dark:text-[#a1a1aa] space-y-3">
-                      <p>
+                    <div className="rounded-xl border border-[#e5dfd2] bg-[#f5f2e9]/70 p-5 dark:border-zinc-800 dark:bg-[#16161a]">
+                      <p className="text-xs leading-relaxed text-[#635f55] dark:text-zinc-400">
                         Zucchini Wallet extension was not detected in this browser. Install it to
-                        enable 1-click in-browser approvals.
+                        enable one-click shielded approvals.
                       </p>
                       {selectedWallet.downloadUrl && (
                         <a
                           href={selectedWallet.downloadUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#171717] dark:bg-[#2a2a2a] text-white text-xs font-medium hover:bg-[#212121] dark:hover:bg-[#333]"
+                          className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#d4cec0] bg-[#fffdf8] px-3.5 py-2 text-xs font-medium text-[#27251f] transition-colors hover:bg-[#eeeae0] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
                         >
                           <span>Install from Chrome Web Store</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
+                          <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       )}
                     </div>
@@ -341,106 +382,90 @@ export const CiceroConnectModal: React.FC<CiceroConnectModalProps> = ({
                 </div>
               )}
 
-              {/* 2. Noir Wallet (Native Zcash Privacy Browser Extension) */}
+              {/* 2. Noir Wallet */}
               {selectedWallet.id === 'noir' && (
-                <div className="space-y-4 py-2">
+                <div className="space-y-5">
                   {isAvailable ? (
-                    <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-950 dark:text-emerald-200 space-y-2">
-                      <div className="flex items-center gap-2 font-semibold">
+                    <div className="rounded-xl border border-[#a9cbb6] bg-[#e9f4ed] p-4 dark:border-emerald-800/60 dark:bg-emerald-950/30">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[#087451] dark:text-emerald-300">
+                        <span className="h-2 w-2 rounded-full bg-current" />
                         <span>Noir Wallet Extension Detected</span>
                       </div>
-                      <p className="text-emerald-800 dark:text-emerald-300 leading-relaxed">
-                        Noir Wallet extension was detected. Clicking connect will prompt your Noir
-                        extension popup to authorize this application.
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#2d5a42] dark:text-emerald-200/80">
+                        Click connect below to authorize via the Noir extension popup.
                       </p>
                     </div>
                   ) : (
-                    <div className="p-4 rounded-lg bg-[#fafafa] dark:bg-[#1f1f1f] border border-[#ededed] dark:border-[#2b2b2b] text-xs text-[#707070] dark:text-[#a1a1aa] space-y-3">
-                      <p>
-                        Noir Wallet extension was not detected in this browser. Install it to enable
-                        1-click in-browser shielded Zcash approvals.
-                      </p>
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e5dfd2] bg-[#f5f2e9]/70 px-4 py-3.5 dark:border-zinc-800 dark:bg-[#16161a]">
+                      <span className="text-xs text-[#635f55] dark:text-zinc-400">
+                        Extension not detected in this browser.
+                      </span>
                       {selectedWallet.downloadUrl && (
                         <a
                           href={selectedWallet.downloadUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#171717] dark:bg-[#2a2a2a] text-white text-xs font-medium hover:bg-[#212121] dark:hover:bg-[#333]"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#087451] hover:underline dark:text-[#3ecf8e]"
                         >
-                          <span>Install Noir from Chrome Web Store</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>Install Noir</span>
+                          <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       )}
                     </div>
                   )}
 
-                  <div className="space-y-1.5 text-xs">
-                    <label className="font-medium text-[#171717] dark:text-white block">
-                      Orchard / Unified Address (Optional)
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="cicero-noir-address"
+                      className="block text-xs font-medium text-[#27251f] dark:text-zinc-200"
+                    >
+                      Orchard / Unified Address{' '}
+                      <span className="font-normal text-[#7a756a] dark:text-zinc-500">
+                        (Optional)
+                      </span>
                     </label>
                     <input
+                      id="cicero-noir-address"
                       type="text"
                       value={customKeyInput}
                       onChange={(e) => setCustomKeyInput(e.target.value)}
-                      placeholder="Paste u1... address from Noir (or connect via popup)"
-                      className="w-full p-2.5 rounded-md bg-white dark:bg-[#141414] border border-[#dfdfdf] dark:border-[#333] font-mono text-xs text-[#171717] dark:text-white focus:outline-none focus:border-[#3ecf8e]"
+                      placeholder="Paste u1... address or connect via popup"
+                      className="w-full rounded-xl border border-[#d4cec0] bg-[#fffdf8] px-3.5 py-2.5 font-mono text-xs text-[#27251f] placeholder:text-[#969084] focus:border-[#087451] focus:outline-none dark:border-zinc-800 dark:bg-[#0d0d10] dark:text-white dark:placeholder:text-zinc-600 dark:focus:border-[#3ecf8e]"
                     />
-                    <p className="text-[11px] text-[#707070] dark:text-[#a1a1aa]">
-                      Noir Wallet supports zero-knowledge shielded Orchard pools and ZECFi
-                      applications.
-                    </p>
                   </div>
                 </div>
               )}
 
-              {/* 3. Zelcore Wallet (Multi-Asset Browser Extension & Desktop) */}
+              {/* 3. Zelcore Wallet */}
               {selectedWallet.id === 'zelcore' && (
-                <div className="space-y-4 py-2">
-                  <div className="p-3.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
-                    <div className="flex items-center gap-1.5 font-semibold">
-                      <span>Zelcore Compatibility Note</span>
-                    </div>
-                    <p className="text-[11px] leading-relaxed">
-                      Zelcore is a multi-asset wallet operating primarily on{' '}
-                      <strong>Mainnet</strong> for transparent Zcash (
-                      <code className="font-mono">t1...</code>) and unified addresses. Because the
-                      Zelcore browser extension does <em>not</em> provide an in-browser Zcash dApp
-                      signing RPC popup (it only injects EVM/Solana), connection is established via
-                      your Zelcore ZEC address below.
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e5dfd2] bg-[#f5f2e9]/70 px-4 py-3.5 dark:border-zinc-800 dark:bg-[#16161a]">
+                    <p className="text-xs leading-relaxed text-[#635f55] dark:text-zinc-400">
+                      {isAvailable
+                        ? 'Zelcore detected — connect with your Mainnet ZEC address below.'
+                        : 'Connect via your Zelcore Mainnet transparent (t1...) or unified address.'}
                     </p>
+                    {!isAvailable && selectedWallet.downloadUrl && (
+                      <a
+                        href={selectedWallet.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#087451] hover:underline dark:text-[#3ecf8e]"
+                      >
+                        <span>Get Zelcore</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
                   </div>
 
-                  {isAvailable ? (
-                    <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-950 dark:text-emerald-200 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold">Zelcore Extension Installed</span>
-                      </div>
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-mono">
-                        Active
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="p-3 rounded-lg bg-[#fafafa] dark:bg-[#1f1f1f] border border-[#ededed] dark:border-[#2b2b2b] text-xs text-[#707070] dark:text-[#a1a1aa] flex items-center justify-between">
-                      <span>Zelcore desktop or mobile user?</span>
-                      {selectedWallet.downloadUrl && (
-                        <a
-                          href={selectedWallet.downloadUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] text-[#3ecf8e] hover:underline"
-                        >
-                          <span>Get Zelcore</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
-                    </div>
-                  )}
-
-                  <div className="space-y-2 text-xs">
-                    <div className="flex items-center justify-between">
-                      <label className="font-medium text-[#171717] dark:text-white">
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label
+                        htmlFor="cicero-zelcore-address"
+                        className="text-xs font-medium text-[#27251f] dark:text-zinc-200"
+                      >
                         Zelcore ZEC Address{' '}
-                        <span className="text-[11px] font-normal text-[#707070] dark:text-[#a1a1aa]">
+                        <span className="font-normal text-[#7a756a] dark:text-zinc-500">
                           (Optional)
                         </span>
                       </label>
@@ -455,59 +480,51 @@ export const CiceroConnectModal: React.FC<CiceroConnectModalProps> = ({
                               // clipboard access denied or unsupported
                             }
                           }}
-                          className="text-[11px] text-[#3ecf8e] hover:text-[#24b47e] font-medium"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#d4cec0] bg-[#fffdf8] px-2 py-1 text-[11px] font-medium text-[#087451] transition-colors hover:bg-[#eeeae0] dark:border-zinc-800 dark:bg-zinc-900 dark:text-[#3ecf8e] dark:hover:bg-zinc-800"
                         >
-                          Paste Clipboard
+                          <Clipboard className="h-3 w-3" />
+                          <span>Paste</span>
                         </button>
-                        <span className="text-[#999]">•</span>
                         <button
                           type="button"
                           onClick={() => setCustomKeyInput('t1VpwtxdvWvd8CV4ndr4wPGeF47pTWB5yRz')}
-                          className="text-[11px] text-[#707070] dark:text-[#a1a1aa] hover:text-[#171717] dark:hover:text-white font-mono underline"
+                          className="rounded-md border border-[#d4cec0] bg-[#fffdf8] px-2 py-1 font-mono text-[11px] text-[#635f55] transition-colors hover:bg-[#eeeae0] hover:text-[#27251f] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
                         >
-                          Demo t1 address
+                          Demo t1
                         </button>
                       </div>
                     </div>
 
                     <input
+                      id="cicero-zelcore-address"
                       type="text"
                       value={customKeyInput}
                       onChange={(e) => {
                         setCustomKeyInput(e.target.value);
                         setError(null);
                       }}
-                      placeholder="Paste your t1... address (or leave blank to use default)"
-                      className="w-full p-2.5 rounded-md bg-white dark:bg-[#141414] border border-[#dfdfdf] dark:border-[#333] font-mono text-xs text-[#171717] dark:text-white focus:outline-none focus:border-[#3ecf8e]"
+                      placeholder="Paste t1... address (or leave blank for default)"
+                      className="w-full rounded-xl border border-[#d4cec0] bg-[#fffdf8] px-3.5 py-2.5 font-mono text-xs text-[#27251f] placeholder:text-[#969084] focus:border-[#087451] focus:outline-none dark:border-zinc-800 dark:bg-[#0d0d10] dark:text-white dark:placeholder:text-zinc-600 dark:focus:border-[#3ecf8e]"
                     />
 
-                    {/* Dynamic address type badge */}
-                    {customKeyInput.trim() ? (
+                    {customKeyInput.trim() && (
                       <div className="text-[11px]">
                         {customKeyInput.trim().startsWith('t1') ? (
-                          <span className="text-[#24b47e] font-medium flex items-center gap-1">
-                            ✓ Transparent Zcash address detected (Zelcore native)
+                          <span className="inline-flex items-center gap-1 font-medium text-[#087451] dark:text-[#3ecf8e]">
+                            <Check className="h-3 w-3" />
+                            Transparent Zcash address detected
                           </span>
                         ) : customKeyInput.trim().startsWith('u1') ? (
-                          <span className="text-[#24b47e] font-medium flex items-center gap-1">
-                            ✓ Unified Zcash address detected
-                          </span>
-                        ) : customKeyInput.trim().startsWith('utest1') ||
-                          customKeyInput.trim().startsWith('tm') ? (
-                          <span className="text-amber-500 font-medium flex items-center gap-1">
-                            ℹ️ Testnet address detected (Zelcore operates on Mainnet)
+                          <span className="inline-flex items-center gap-1 font-medium text-[#087451] dark:text-[#3ecf8e]">
+                            <Check className="h-3 w-3" />
+                            Unified Zcash address detected
                           </span>
                         ) : (
-                          <span className="text-amber-600 dark:text-amber-400">
-                            ℹ️ Custom address will be bound to this Zelcore session
+                          <span className="text-[#8a6518] dark:text-amber-400">
+                            Custom address will be bound to this session
                           </span>
                         )}
                       </div>
-                    ) : (
-                      <p className="text-[11px] text-[#707070] dark:text-[#a1a1aa] leading-relaxed">
-                        Click <strong>Connect</strong> below to connect immediately, or paste your
-                        own address from Zelcore (Portfolio → Zcash → Receive).
-                      </p>
                     )}
                   </div>
                 </div>
@@ -515,83 +532,88 @@ export const CiceroConnectModal: React.FC<CiceroConnectModalProps> = ({
 
               {/* 4. Mobile Wallets (Zashi or Ywallet via ZIP-321 QR) */}
               {(selectedWallet.id === 'zashi' || selectedWallet.id === 'ywallet') && (
-                <div className="text-center space-y-3 py-1">
-                  <div className="flex justify-center p-3 bg-white rounded-lg inline-block mx-auto border border-[#ededed] dark:border-[#333]">
+                <div className="flex flex-col items-center py-2 text-center">
+                  <div className="rounded-2xl border border-[#d4cec0] bg-white p-4 shadow-sm dark:border-zinc-700/80">
                     <CiceroQRCode
                       value={`zcash:u1demo?message=Connect%20to%20${encodeURIComponent(appName || 'Cicero App')}`}
-                      size={140}
+                      size={160}
                     />
                   </div>
-                  <div>
-                    <p className="text-xs font-medium text-[#171717] dark:text-white">
-                      Scan with {selectedWallet.name} app
-                    </p>
-                    <p className="text-[11px] text-[#707070] dark:text-[#a1a1aa] mt-0.5">
-                      Open {selectedWallet.name} on your device and scan this QR code to
-                      authenticate.
-                    </p>
-                    <p className="text-[10px] text-[#9a9a9a] dark:text-[#71717a] mt-2 leading-relaxed">
-                      Browsers sandbox websites from querying local OS applications. Mobile &
-                      desktop wallets connect securely via zero-knowledge QR handoff.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* 3. Viewing Key / Auditor Mode */}
-              {selectedWallet.id === 'viewing-key' && (
-                <div className="space-y-3 py-2 text-xs">
-                  <div>
-                    <label className="font-medium text-[#171717] dark:text-white block mb-1">
-                      Unified Address or Viewing Key
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={customKeyInput}
-                      onChange={(e) => setCustomKeyInput(e.target.value)}
-                      placeholder="Paste u1... address, zxviews... or uview... key"
-                      className="w-full p-2.5 rounded-md bg-white dark:bg-[#141414] border border-[#dfdfdf] dark:border-[#333] font-mono text-xs text-[#171717] dark:text-white focus:outline-none focus:border-[#3ecf8e]"
-                    />
-                  </div>
-                  <p className="text-[11px] text-[#707070] dark:text-[#a1a1aa]">
-                    Read-only connection for tax calculation, accounting reconciliation, or
-                    proof-of-reserves.
+                  <p className="mt-4 text-sm font-medium text-[#27251f] dark:text-zinc-100">
+                    Scan with {selectedWallet.name}
+                  </p>
+                  <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#635f55] dark:text-zinc-400">
+                    Open {selectedWallet.name} on your phone to connect via zero-knowledge ZIP-321
+                    QR handoff.
                   </p>
                 </div>
               )}
 
-              {/* 4. Burner / Dev Wallet */}
+              {/* 5. Viewing Key / Auditor Mode */}
+              {selectedWallet.id === 'viewing-key' && (
+                <div className="space-y-3">
+                  <label
+                    htmlFor="cicero-viewing-key"
+                    className="block text-xs font-medium text-[#27251f] dark:text-zinc-200"
+                  >
+                    Unified Address or Viewing Key
+                  </label>
+                  <textarea
+                    id="cicero-viewing-key"
+                    rows={3}
+                    value={customKeyInput}
+                    onChange={(e) => setCustomKeyInput(e.target.value)}
+                    placeholder="Paste u1... address, zxviews... or uview... key"
+                    className="w-full resize-none rounded-xl border border-[#d4cec0] bg-[#fffdf8] p-3.5 font-mono text-xs text-[#27251f] placeholder:text-[#969084] focus:border-[#087451] focus:outline-none dark:border-zinc-800 dark:bg-[#0d0d10] dark:text-white dark:placeholder:text-zinc-600 dark:focus:border-[#3ecf8e]"
+                  />
+                  <p className="text-xs leading-relaxed text-[#635f55] dark:text-zinc-400">
+                    Read-only session for auditing, tax reporting, or proof-of-reserves. Keys never
+                    leave your browser.
+                  </p>
+                </div>
+              )}
+
+              {/* 6. Burner / Dev Wallet */}
               {selectedWallet.id === 'burner' && (
-                <div className="space-y-3 py-2 text-xs">
-                  <div className="p-3.5 rounded-lg bg-[#fafafa] dark:bg-[#1f1f1f] border border-[#ededed] dark:border-[#2b2b2b] space-y-1.5">
-                    <span className="font-semibold text-[#171717] dark:text-white">
-                      Ephemeral Shielded Test Wallet
+                <div className="rounded-xl border border-[#e5dfd2] bg-[#f5f2e9]/70 p-5 dark:border-zinc-800 dark:bg-[#16161a]">
+                  <p className="text-sm font-semibold text-[#27251f] dark:text-white">
+                    Ephemeral Shielded Test Wallet
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-[#635f55] dark:text-zinc-400">
+                    Creates an instant in-memory wallet pre-funded with simulated testnet ZEC so you
+                    can test checkout flows with zero external setup.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-wider text-[#635f55] dark:text-zinc-400">
+                    <span className="rounded-md border border-[#d4cec0] bg-[#fffdf8] px-2.5 py-1 dark:border-zinc-800 dark:bg-zinc-900">
+                      In-memory
                     </span>
-                    <p className="text-[#707070] dark:text-[#a1a1aa] leading-relaxed">
-                      Instantly creates an in-memory session wallet pre-funded with simulated
-                      testnet ZEC. Perfect for testing dApps without needing external extensions.
-                    </p>
+                    <span className="rounded-md border border-[#d4cec0] bg-[#fffdf8] px-2.5 py-1 dark:border-zinc-800 dark:bg-zinc-900">
+                      Simulated Testnet
+                    </span>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Bottom Connect Action Button */}
-            <div className="pt-4 border-t border-[#ededed] dark:border-[#262626] mt-4 flex items-center justify-between">
-              <span className="text-[11px] text-zinc-500">
-                Wallet approval stays with your selected wallet
+            {/* Spacious Footer Action Bar */}
+            <div className="mt-8 flex flex-col-reverse items-stretch justify-between gap-3 border-t border-[#e5dfd2] pt-5 sm:flex-row sm:items-center dark:border-zinc-800/80">
+              <span className="text-center font-mono text-[11px] text-[#7a756a] sm:text-left dark:text-zinc-500">
+                Non-custodial · Shielded first
               </span>
 
               <button
                 type="button"
                 onClick={handleConnectAction}
                 disabled={isSubmitting}
-                style={{ backgroundColor: accentColor, color: getContrastTextColor(accentColor) }}
-                className="inline-flex min-h-10 items-center gap-2 rounded-md px-5 py-2.5 text-xs font-semibold text-zinc-950 shadow-sm transition-colors hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114] disabled:cursor-wait disabled:opacity-50"
+                style={{
+                  backgroundColor: effectiveAccent,
+                  color: getContrastTextColor(effectiveAccent),
+                }}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold shadow-sm transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cicero-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffdf8] disabled:cursor-wait disabled:opacity-50 dark:focus-visible:ring-offset-[#111114]"
               >
                 {isSubmitting ? (
                   <>
-                    <span className="w-3.5 h-3.5 border-2 border-[#171717]/30 border-t-[#171717] rounded-full animate-spin" />
+                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent opacity-80" />
                     <span>Connecting...</span>
                   </>
                 ) : (
@@ -603,7 +625,7 @@ export const CiceroConnectModal: React.FC<CiceroConnectModalProps> = ({
                           ? 'Launch Dev Session'
                           : `Connect ${selectedWallet.name}`}
                     </span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </>
                 )}
               </button>
